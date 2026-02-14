@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Confession 💌</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.container{
+    background:white;
+    width:350px;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.3);
+    text-align:center;
+    animation:fadeIn 0.8s ease;
+    position:relative;
+    z-index:2;
+}
+
+h2{ margin-bottom:15px; }
+
+input,textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:10px;
+    border:1px solid #ddd;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(45deg,#667eea,#764ba2);
+    color:white;
+    cursor:pointer;
+    margin-top:5px;
+    transition:0.3s;
+}
+
+button:hover{ transform:scale(1.05); }
+
+.small{
+    font-size:12px;
+    color:gray;
+    margin-top:10px;
+}
+
+.result{
+    margin-top:10px;
+    word-break:break-all;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;transform:scale(0.9);}
+    to{opacity:1;transform:scale(1);}
+}
+
+.heart{
+    position:fixed;
+    top:-10px;
+    color:#ff4e50;
+    animation:fall linear infinite;
+}
+
+@keyframes fall{
+    to{transform:translateY(100vh);}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<div class="container" id="app">
+    <h2>Buat Pesan Rahasia 💌</h2>
+    <input type="text" id="pengirim" placeholder="Nama kamu">
+    <input type="text" id="tujuan" placeholder="Nama tujuan">
+    <textarea id="pesan" placeholder="Tulis pesan kamu..."></textarea>
+    <button onclick="buatPesan()">Buat Link</button>
+    <div class="result" id="hasil"></div>
+    <div class="small">kirim pesan ini ke gebetan/pacar/keluarga kalian ❤️</div>
+</div>
+
+<script>
+
+function generateID(){
+    return Math.random().toString(36).substring(2,10);
+}
+
+function buatPesan(){
+    let pengirim = document.getElementById("pengirim").value.trim();
+    let tujuan = document.getElementById("tujuan").value.trim();
+    let pesan = document.getElementById("pesan").value.trim();
+
+    if(!pengirim || !tujuan || !pesan){
+        alert("Isi semua dulu ya!");
+        return;
+    }
+
+    let id = generateID();
+    let data = {pengirim, tujuan, pesan};
+    localStorage.setItem(id, JSON.stringify(data));
+
+    let link = `${window.location.origin}${window.location.pathname}?id=${id}`;
+
+    document.getElementById("hasil").innerHTML = `
+        <input value="${link}" readonly>
+        <button onclick="copyLink('${link}')">Copy Link</button>
+        <button onclick="shareWA('${link}')">Share WhatsApp</button>
+    `;
+}
+
+function copyLink(link){
+    navigator.clipboard.writeText(link);
+    alert("Link berhasil disalin!");
+}
+
+function shareWA(link){
+    let text = encodeURIComponent("Aku punya pesan buat kamu 💌 buka disini: " + link);
+    window.open("https://wa.me/?text=" + text, "_blank");
+}
+
+window.onload = function(){
+    const params = new URLSearchParams(window.location.search);
+    let id = params.get("id");
+
+    if(id){
+        let data = localStorage.getItem(id);
+        if(data){
+            let pesanData = JSON.parse(data);
+            document.body.innerHTML = `
+            <audio id="bgMusic" src="music.mp3" loop autoplay></audio>
+            <div style="text-align:center;padding:40px;color:white;">
+                <h1>💖 Untuk ${pesanData.tujuan}</h1>
+                <p>Dari: <strong>${pesanData.pengirim}</strong></p>
+                <p style="margin-top:20px;font-size:18px;">"${pesanData.pesan}"</p>
+                <button onclick="toggleMusic()" style="margin-top:20px;">🎵 Play / Pause Music</button>
+            </div>
+            `;
+            startHearts();
+        }else{
+            document.body.innerHTML="<h2 style='color:white;text-align:center;'>Pesan tidak ditemukan 😢</h2>";
+        }
+    }
+}
+
+function toggleMusic(){
+    let music = document.getElementById("bgMusic");
+    if(music.paused){
+        music.play();
+    }else{
+        music.pause();
+    }
+}
+
+function startHearts(){
+    setInterval(()=>{
+        let heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="❤️";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.animationDuration=(Math.random()*3+2)+"s";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),5000);
+    },300);
+}
+
+</script>
+
+</body>
+</html>
